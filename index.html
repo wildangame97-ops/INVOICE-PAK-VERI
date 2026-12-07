@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a3c6e">
+<title>Invoice App - Surya Baru Autama</title>
+<style>
+  :root {
+    --primary: #1a3c6e;
+    --primary-light: #eef3fa;
+    --border: #cbd5e1;
+    --text: #111827;
+    --bg: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  .btn {
+    padding: 8px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .btn-add {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+  }
+
+  .btn-print {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+  }
+
+  .tip-box {
+    max-width: 780px;
+    margin: 10px auto 0;
+    padding: 8px 12px;
+    background: #fef9c3;
+    border: 1px solid #fde047;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #713f12;
+  }
+
+  .wrap {
+    max-width: 780px;
+    margin: 12px auto 36px;
+    padding: 0 8px;
+  }
+
+  .paper {
+    background: #ffffff;
+    padding: 24px 26px;
+    border-radius: 4px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.08);
+  }
+
+  body.edit-mode [contenteditable="true"] {
+    outline: 1px dashed #60a5fa;
+    background: #f8fbff;
+    border-radius: 3px;
+    padding: 1px 4px;
+  }
+
+  body.edit-mode [contenteditable="true"]:focus {
+    outline: 2px solid #2563eb;
+    background: #ffffff;
+  }
+
+  body.preview-mode [contenteditable="true"] {
+    outline: none;
+    background: transparent;
+  }
+
+  .top-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2.5px solid var(--primary);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .pt-seller {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0;
+  }
+
+  .pt-sub {
+    font-size: 12px;
+    color: #4b5563;
+    margin-top: 2px;
+  }
+
+  .inv-right {
+    text-align: right;
+  }
+
+  .inv-label {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .inv-meta {
+    font-size: 12px;
+    color: #374151;
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+
+  .party-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: var(--primary-light);
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+
+  .party-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+  }
+
+  .party-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .party-no {
+    text-align: right;
+    align-self: center;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+  }
+
+  th {
+    background: var(--primary);
+    color: #ffffff;
+    padding: 8px 6px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+  }
+
+  tr:nth-child(even) td {
+    background: #f9fafb;
+  }
+
+  .c { text-align: center; }
+  .r { text-align: right; }
+
+  .del-btn {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  body.preview-mode .col-act {
+    display: none;
+  }
+
+  .summary-box {
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    font-size: 12.5px;
+  }
+
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .sum-grand {
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14.5px;
+    padding: 9px 10px;
+    border-radius: 4px;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .foot-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 24px;
+    gap: 16px;
+    font-size: 12px;
+  }
+
+  .bank-area {
+    line-height: 1.6;
+  }
+
+  .bank-area strong {
+    color: var(--primary);
+  }
+
+  .sign-box {
+    text-align: center;
+    min-width: 185px;
+  }
+
+  .sign-pad-wrap {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sign-pad-wrap svg {
+    height: 68px;
+    width: 180px;
+  }
+
+  .sign-line {
+    font-weight: 700;
+    font-size: 12.5px;
+    border-top: 1px solid #9ca3af;
+    padding-top: 4px;
+    display: inline-block;
+    min-width: 165px;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-card {
+    background: #fff;
+    padding: 16px;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+
+  .modal-card canvas {
+    border: 1px dashed #94a3b8;
+    border-radius: 6px;
+    touch-action: none;
+    background: #f8fafc;
+    margin: 10px 0;
+  }
+
+  @media (max-width: 560px) {
+    .paper { padding: 16px 12px; }
+    .pt-seller, .inv-label { font-size: 16px; }
+    .party-row { grid-template-columns: 1fr; }
+    .party-no { text-align: left; }
+    table { font-size: 11px; }
+    th, td { padding: 5px 3px; }
+    .foot-box { flex-direction: column; align-items: stretch; }
+    .sign-box { align-self: flex-end; margin-top: 14px; }
+  }
+
+  @page {
+    margin: 8mm;
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body { background: #ffffff !important; }
+    .toolbar, .tip-box, .col-act { display: none !important; }
+    .wrap { margin: 0; padding: 0; max-width: 100%; }
+    .paper { box-shadow: none; padding: 4mm; }
+    .party-row { background-color: #eef3fa !important; }
+    th { background-color: #1a3c6e !important; color: #ffffff !important; }
+    tr:nth-child(even) td { background-color: #f9fafb !important; }
+    .sum-grand { background-color: #1a3c6e !important; color: #ffffff !important; }
+    [contenteditable="true"] { outline: none !important; background: transparent !important; }
+  }
+</style>
+</head>
+<body class="edit-mode">
+
+<div class="toolbar">
+  <button class="btn active" id="btnEdit" onclick="setMode('edit')">Edit</button>
+  <button class="btn" id="btnPreview" onclick="setMode('preview')">Pratinjau</button>
+  <button class="btn" id="btnModeDoc" onclick="toggleDocType()">Nota</button>
+  <button class="btn btn-add" onclick="addItem()">+ Barang</button>
+  <button class="btn" onclick="openSig()">TTD</button>
+  <button class="btn btn-print" onclick="window.print()">Simpan PDF</button>
+</div>
+
+<div class="tip-box" id="tipBox">
+  <strong>Tips Simpan PDF di HP:</strong> Di jendela print, buka <strong>Setelan Lainnya / More settings</strong> → aktifkan <strong>Grafis latar belakang / Background graphics</strong> (agar warna biru tabel ikut tercetak) dan matikan <strong>Header dan footer</strong>.
+</div>
+
+<div class="wrap">
+  <div class="paper">
+    <div class="top-head">
+      <div>
+        <h1 class="pt-seller" id="sellerPt" contenteditable="true">PT. Mutiara Global</h1>
+        <div class="pt-sub" contenteditable="true">SURYA BARU AUTAMA — Penjualan & Pengadaan Barang</div>
+      </div>
+      <div class="inv-right">
+        <div class="inv-label" id="docTypeLabel" contenteditable="true">INVOICE</div>
+        <div class="inv-meta">
+          Tanggal: <span id="tglOtomatis" contenteditable="true"></span><br>
+          No. Telp: <span contenteditable="true">0812932577705</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="party-row">
+      <div>
+        <div class="party-tag">Kepada Yth. (Customer / PT)</div>
+        <div class="party-val" id="buyerPt" contenteditable="true">PT MUDALAYA ENERGI INDONESIA</div>
+      </div>
+      <div class="party-no">
+        No. <span contenteditable="true">INV/022/XII/2026</span>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="c" style="width:32px;">No.</th>
+          <th>Deskripsi Barang</th>
+          <th class="c" style="width:48px;">Qty</th>
+          <th class="c" style="width:58px;">Sat</th>
+          <th class="r" style="width:105px;">Harga</th>
+          <th class="r" style="width:115px;">Jumlah</th>
+          <th class="c col-act" style="width:42px;">Hps</th>
+        </tr>
+      </thead>
+      <tbody id="barangBody">
+        <tr>
+          <td class="c no-urut">1</td>
+          <td contenteditable="true">Oil Seal 3/4</td>
+          <td class="c qty-val" contenteditable="true" oninput="hitung()">20</td>
+          <td class="c" contenteditable="true">Pcs</td>
+          <td class="r hrga-val" contenteditable="true" onblur="rapikanAngka(this)" oninput="hitung()">45.000</td>
+          <td class="r jml-val">Rp 900.000</td>
+          <td class="c col-act"><button class="del-btn" onclick="hapusBaris(this)">x</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="summary-box">
+      <div class="sum-row">
+        <span><strong>Subtotal Barang</strong></span>
+        <span id="subtotalText">Rp 900.000</span>
+      </div>
+      <div class="sum-row">
+        <span><strong>Ongkos Kirim</strong></span>
+        <span>Rp <span id="ongkirVal" contenteditable="true" onblur="rapikanAngka(this)" oninput="hitung()">175.000</span></span>
+      </div>
+      <div class="sum-grand">
+        <span>TOTAL TAGIHAN</span>
+        <span id="totalText">Rp 1.075.000</span>
+      </div>
+    </div>
+
+    <div class="foot-box">
+      <div class="bank-area">
+        <div><strong>Bank BCA:</strong> <span contenteditable="true">6930312906</span></div>
+        <div><strong>Bank Mandiri:</strong> <span contenteditable="true">1150010902130</span></div>
+        <div><strong>A/N:</strong> <span contenteditable="true">Muhamad Cristian Feri</span></div>
+      </div>
+
+      <div class="sign-box">
+        <div style="font-size:11.5px; color:#374151; margin-bottom:2px;">Hormat saya,</div>
+        <div class="sign-pad-wrap" id="ttdArea">
+          <svg viewBox="0 0 220 85" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22,60 C34,16 52,16 46,58 C55,34 68,38 66,56 C78,40 94,42 102,55 C118,30 138,24 128,58 C142,44 166,42 194,50" fill="none" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M30,68 Q112,60 192,66" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="sign-line">( <span contenteditable="true">Muhamad Cristian Feri</span> )</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ttdModal">
+  <div class="modal-card">
+    <strong style="color:#1a3c6e;">Coret Tanda Tangan</strong>
+    <canvas id="ttdCanvas" width="290" height="115"></canvas>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="btn" onclick="hapusCanvas()">Hapus</button>
+      <button class="btn" onclick="pakaiTtdBawaan()">Bawaan</button>
+      <button class="btn btn-add" onclick="simpanTtd()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ttdBawaanSvg = `
+    <svg viewBox="0 0 220 85" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22,60 C34,16 52,16 46,58 C55,34 68,38 66,56 C78,40 94,42 102,55 C118,30 138,24 128,58 C142,44 166,42 194,50" fill="none" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30,68 Q112,60 192,66" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+
+  function isiTanggalOtomatis() {
+    const bln = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const d = new Date();
+    document.getElementById('tglOtomatis').textContent = d.getDate() + ' ' + bln[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function ambilAngka(teks) {
+    return Number(String(teks).replace(/[^0-9]/g, '')) || 0;
+  }
+
+  function formatRibuan(n) {
+    return (Number(n) || 0).toLocaleString('id-ID');
+  }
+
+  function rapikanAngka(el) {
+    el.textContent = formatRibuan(ambilAngka(el.textContent));
+    hitung();
+  }
+
+  function hitung() {
+    let sub = 0;
+    const baris = document.querySelectorAll('#barangBody tr');
+    baris.forEach((tr, idx) => {
+      tr.querySelector('.no-urut').textContent = idx + 1;
+      const q = ambilAngka(tr.querySelector('.qty-val').textContent);
+      const h = ambilAngka(tr.querySelector('.hrga-val').textContent);
+      const j = q * h;
+      sub += j;
+      tr.querySelector('.jml-val').textContent = 'Rp ' + formatRibuan(j);
+    });
+    const ongkir = ambilAngka(document.getElementById('ongkirVal').textContent);
+    document.getElementById('subtotalText').textContent = 'Rp ' + formatRibuan(sub);
+    document.getElementById('totalText').textContent = 'Rp ' + formatRibuan(sub + ongkir);
+  }
+
+  function addItem() {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="c no-urut"></td>
+      <td contenteditable="true">Nama Barang</td>
+      <td class="c qty-val" contenteditable="true" oninput="hitung()">1</td>
+      <td class="c" contenteditable="true">Pcs</td>
+      <td class="r hrga-val" contenteditable="true" onblur="rapikanAngka(this)" oninput="hitung()">0</td>
+      <td class="r jml-val">Rp 0</td>
+      <td class="c col-act"><button class="del-btn" onclick="hapusBaris(this)">x</button></td>
+    `;
+    document.getElementById('barangBody').appendChild(tr);
+    hitung();
+  }
+
+  function hapusBaris(btn) {
+    const tbody = document.getElementById('barangBody');
+    if (tbody.rows.length > 1) {
+      btn.closest('tr').remove();
+      hitung();
+    }
+  }
+
+  function setMode(mode) {
+    const edit = mode === 'edit';
+    document.body.className = edit ? 'edit-mode' : 'preview-mode';
+    document.getElementById('btnEdit').classList.toggle('active', edit);
+    document.getElementById('btnPreview').classList.toggle('active', !edit);
+    document.getElementById('tipBox').style.display = edit ? 'block' : 'none';
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.setAttribute('contenteditable', edit ? 'true' : 'false');
+    });
+  }
+
+  function toggleDocType() {
+    const lbl = document.getElementById('docTypeLabel');
+    const btn = document.getElementById('btnModeDoc');
+    if (lbl.textContent.trim().toUpperCase() === 'INVOICE') {
+      lbl.textContent = 'NOTA PENJUALAN';
+      btn.textContent = 'Invoice';
+    } else {
+      lbl.textContent = 'INVOICE';
+      btn.textContent = 'Nota';
+    }
+  }
+
+  const cnv = document.getElementById('ttdCanvas');
+  const ctx = cnv.getContext('2d');
+  let menggambar = false;
+  ctx.strokeStyle = '#1e3a8a';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+
+  function posisi(e) {
+    const r = cnv.getBoundingClientRect();
+    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (x - r.left) * (cnv.width / r.width), y: (y - r.top) * (cnv.height / r.height) };
+  }
+
+  cnv.addEventListener('mousedown', e => { menggambar = true; const p = posisi(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  cnv.addEventListener('mousemove', e => { if (!menggambar) return; const p = posisi(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+  cnv.addEventListener('mouseup', () => menggambar = false);
+  cnv.addEventListener('touchstart', e => { e.preventDefault(); menggambar = true; const p = posisi(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  cnv.addEventListener('touchmove', e => { e.preventDefault(); if (!menggambar) return; const p = posisi(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+  cnv.addEventListener('touchend', () => menggambar = false);
+
+  function openSig() { document.getElementById('ttdModal').style.display = 'flex'; }
+  function hapusCanvas() { ctx.clearRect(0, 0, cnv.width, cnv.height); }
+  function pakaiTtdBawaan() {
+    document.getElementById('ttdArea').innerHTML = ttdBawaanSvg;
+    document.getElementById('ttdModal').style.display = 'none';
+  }
+  function simpanTtd() {
+    document.getElementById('ttdArea').innerHTML = `<img src="${cnv.toDataURL('image/png')}" style="max-height:68px; max-width:180px;">`;
+    document.getElementById('ttdModal').style.display = 'none';
+  }
+
+  isiTanggalOtomatis();
+  hitung();
+</script>
+</body>
+</html>
