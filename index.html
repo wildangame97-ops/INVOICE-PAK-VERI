@@ -346,7 +346,8 @@
   }
 
   @page {
-    margin: 8mm;
+    size: A4 portrait;
+    margin: 0;
   }
 
   @media print {
@@ -354,10 +355,18 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    body { background: #ffffff !important; }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
     .toolbar, .tip-box, .coffee-box, .col-act { display: none !important; }
-    .wrap { margin: 0; padding: 0; max-width: 100%; }
-    .paper { box-shadow: none; padding: 4mm; }
+    .wrap { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+    .paper {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 14mm 14mm 12mm 14mm !important;
+    }
     .party-row { background-color: #eef3fa !important; }
     th { background-color: #1a3c6e !important; color: #ffffff !important; }
     tr:nth-child(even) td { background-color: #f9fafb !important; }
@@ -382,7 +391,7 @@
 </div>
 
 <div class="coffee-box" id="coffeeBox">
-  Mau traktir kopi admin? Bisa kirim ke rekening berikut: <strong>Mandiri 1200011259897</strong>
+  Mau traktir kopi admin? Bisa kirim ke rekening berikut: <strong>Mandiri 1200011259897 a/n Muhammad Wildan</strong>
 </div>
 
 <div class="wrap">
@@ -613,3 +622,4 @@
 </script>
 </body>
 </html>
+```[cite: 8]
