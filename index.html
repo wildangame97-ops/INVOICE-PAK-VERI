@@ -82,6 +82,18 @@
     color: #713f12;
   }
 
+  .coffee-box {
+    max-width: 780px;
+    margin: 8px auto 0;
+    padding: 9px 12px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #7c2d12;
+    text-align: center;
+  }
+
   .wrap {
     max-width: 780px;
     margin: 12px auto 36px;
@@ -343,7 +355,7 @@
       print-color-adjust: exact !important;
     }
     body { background: #ffffff !important; }
-    .toolbar, .tip-box, .col-act { display: none !important; }
+    .toolbar, .tip-box, .coffee-box, .col-act { display: none !important; }
     .wrap { margin: 0; padding: 0; max-width: 100%; }
     .paper { box-shadow: none; padding: 4mm; }
     .party-row { background-color: #eef3fa !important; }
@@ -367,6 +379,10 @@
 
 <div class="tip-box" id="tipBox">
   <strong>Tips Simpan PDF di HP:</strong> Di jendela print, buka <strong>Setelan Lainnya / More settings</strong> → aktifkan <strong>Grafis latar belakang / Background graphics</strong> (agar warna biru tabel ikut tercetak) dan matikan <strong>Header dan footer</strong>.
+</div>
+
+<div class="coffee-box" id="coffeeBox">
+  Mau traktir kopi admin? Bisa kirim ke rekening berikut: <strong>Mandiri 1200011259897</strong>
 </div>
 
 <div class="wrap">
@@ -542,6 +558,7 @@
     document.getElementById('btnEdit').classList.toggle('active', edit);
     document.getElementById('btnPreview').classList.toggle('active', !edit);
     document.getElementById('tipBox').style.display = edit ? 'block' : 'none';
+    document.getElementById('coffeeBox').style.display = edit ? 'block' : 'none';
     document.querySelectorAll('[contenteditable]').forEach(el => {
       el.setAttribute('contenteditable', edit ? 'true' : 'false');
     });
